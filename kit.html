@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>YumiTalks Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-yellow: linear-gradient(135deg, #FFD700 0%, #ffeb3b 100%);        
+  --dark-section: #ffe101;    
+  --accent-fdf0ac: #FDF0AC;   
+  --text-light: #f5f0f0;
+  --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+*{ box-sizing:border-box; font-family:Poppins,sans-serif; margin:0; padding:0; }
+
+body{
+  background: var(--bg-yellow);
+  background-attachment: fixed;
+  color: #000; 
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* NAVIGATION */
+nav{
+  display:flex; justify-content:center; gap:25px;
+  background: #000; padding:15px; position:sticky; top:0; z-index:100;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+nav button{
+  background:none; border:none; font-weight:600; cursor:pointer;
+  font-size:15px; color: var(--text-light); transition: var(--transition);
+}
+
+nav button:hover{ color: var(--accent-fdf0ac); }
+
+/* SECTIONS */
+section{
+  display:none; padding:40px; background: var(--dark-section);
+  border-radius:10px; margin:20px auto; max-width: 1000px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1); transform: translateY(20px); opacity: 0;
+}
+
+section.active{ display:block; animation: slideIn 0.5s ease-out forwards; }
+@keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
+
+/* HEADER ELEMENTS (UPPER CENTER) */
+h2, .menu-label, .tagline, .title { color: #000 !important; text-align: center; }
+
+.brand-wrapper { display: flex; justify-content: center; width: 100%; margin-bottom: 20px; }
+.brand-box { border: 5px solid #000; padding: 30px; display: inline-block; border-radius: 15px; text-align: center; }
+.title { font-size: 48px; display: block; font-weight: 600; margin: 10px 0; animation: pulse 3s infinite ease-in-out; }
+
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+
+.logo-trigger { cursor: pointer; display: block; margin: 0 auto; }
+.logo-trigger input { display: none; }
+.logo{ width: 250px; height: 250px; border-radius: 50%; object-fit: cover; border: 5px solid #000; margin: 0 auto; display: block; background: #111; }
+
+/* CONTENT STYLES */
+.desc{ font-size:18px; max-width:700px; margin:30px auto; display: block; background:#1a1a1a; color:#eee; border:1px solid #444; padding:15px; border-radius:8px; }
+.menu-label { display: block; font-size: 32px; font-weight: 600; margin-top: 40px; text-transform: uppercase; letter-spacing: 2px; }
+
+/* CARDS */
+.menu-box, .media-card, .doc-item, .sell-box, .about-box { 
+    background:#1a1a1a; padding:20px; border-radius:10px; border: 1px solid #333; color: #fff; margin-bottom: 20px; 
+}
+
+/* ALIGNING DOCUMENT ITEMS (Present button to the right) */
+.doc-item { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; /* Pushes the button to the right */
+}
+
+/* PRODUCTS (WHITE TEXT) */
+.products{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-top: 20px; }
+.product{ background:#000; padding:15px; border-radius:10px; text-align:center; border: 1px solid var(--accent-fdf0ac); position: relative; }
+.product img{ width:100%; height:180px; object-fit: cover; border-radius:8px; margin-bottom: 10px; }
+.product h4 { color: #FFFFFF !important; margin-bottom: 5px; text-transform: capitalize; }
+.product p { color: #FFFFFF !important; font-weight: 600; }
+.delete-btn { background: #ff4444 !important; color: #fff; font-size: 10px; padding: 5px; margin-top: 10px; border-radius: 4px; border: none; cursor: pointer; }
+
+/* FILE UPLOAD BOXES */
+.file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; border-top: 1px solid #444; padding-top: 15px;}
+.file-box{ width:50px; height:50px; border:2px dashed #555; display:flex; align-items:center; justify-content:center; background:#000; cursor:pointer; border-radius:8px; position: relative; }
+.file-box input { opacity: 0; position: absolute; width: 100%; height: 100%; cursor: pointer; }
+
+input,textarea,button{ width:100%; padding:10px; margin:5px 0; border-radius:6px; border:none; background:#000; color:#eee; }
+button{ background: var(--accent-fdf0ac); color:#000; font-weight:bold; cursor:pointer; }
+
+/* PRESENT BUTTON STYLE */
+.pres-btn {
+    background: var(--accent-fdf0ac);
+    color: #000;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: none;
+    width: auto; /* Prevents button from stretching */
+}
+
+#presenterOverlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); z-index: 2000; }
+#presenterOverlay iframe { width:100%; height:100%; border:none; }
+.close-pres { position: absolute; top:20px; right:15px; background: var(--accent-fdf0ac); color:#000; padding:10px 20px; border:none; border-radius:5px; width: auto; }
+</style>
+</head>
+
+<body>
+
+<div id="presenterOverlay">
+    <button class="close-pres" onclick="closePresenter()">Close Presentation</button>
+    <iframe id="presFrame"></iframe>
+</div>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('documents')">Documents</button>
+<button onclick="show('ads')">Advertisements</button>
+<button onclick="show('selling')">Selling Day</button>
+<button onclick="show('about')">About Us</button>
+</nav>
+
+<section id="home" class="active">
+  <div class="center">
+    <div class="brand-wrapper">
+      <div class="brand-box">
+          <label class="logo-trigger">
+              <input type="file" accept="image/*" onchange="logoPreview(event)">
+              <img id="logo" class="logo" src="https://via.placeholder.com/250?text=Logo" alt="Business Logo">
+          </label>
+          <h1 class="title">YUMITALKS</h1>
+          <div class="tagline">Talk it out, YumiTalks!</div>
+      </div>
+    </div>
+    <textarea id="desc" class="desc" placeholder="Business description..." oninput="saveData()"></textarea>
+  </div>
+  <span class="menu-label">Menu</span>
+  <div class="menu-layout">
+    <div class="menu-box">
+      <h3>Add Product</h3>
+      <input id="pname" placeholder="Product name">
+      <input type="file" id="pimg" accept="image/*">
+      <input id="pprice" placeholder="Price (Pesos)">
+      <button onclick="addProduct()">Add Product</button>
+    </div>
+    <div class="products" id="products"></div>
+  </div>
+</section>
+
+<section id="documents">
+    <h2>Documents</h2>
+    <div id="docList" class="doc-list"></div>
+</section>
+
+<section id="ads">
+    <h2>Advertisements</h2>
+    <div class="media-card">Commercial <input type="file" accept="video/*" onchange="previewMedia(event,this)"><div class="preview"></div></div>
+    <div class="media-card">Posters <input type="file" accept="image/*" onchange="previewMedia(event,this)"><div class="preview"></div></div>
+</section>
+
+<section id="selling">
+  <h2>Selling Day</h2>
+  <div class="sell-box">
+    <h3>1st Selling Day</h3>
+    <input type="file" accept="image/*,video/*" onchange="previewMedia(event,this)"><div class="preview"></div>
+    <textarea placeholder="Day 1 Notes..."></textarea>
+    <div class="file-row">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <label class="file-box"><input type="file" accept=".pdf" onchange="handleSellingFile(event, 'sell1')"><span>+</span></label>
+            <strong>Attach Report (PDF)</strong>
+        </div>
+        <button id="pres-sell1" class="pres-btn" onclick="presentFile('sell1')">Present</button>
+    </div>
+  </div>
+  <div class="sell-box">
+    <h3>2nd Selling Day</h3>
+    <input type="file" accept="image/*,video/*" onchange="previewMedia(event,this)"><div class="preview"></div>
+    <textarea placeholder="Day 2 Notes..."></textarea>
+    <div class="file-row">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <label class="file-box"><input type="file" accept=".pdf" onchange="handleSellingFile(event, 'sell2')"><span>+</span></label>
+            <strong>Attach Report (PDF)</strong>
+        </div>
+        <button id="pres-sell2" class="pres-btn" onclick="presentFile('sell2')">Present</button>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About Us</h2>
+  <div class="about-box">
+    <input id="fbLink" placeholder="Facebook Link" oninput="saveData()">
+    <input id="sectionName" placeholder="Section" oninput="saveData()">
+    <textarea id="membersList" placeholder="Members" oninput="saveData()"></textarea>
+    <input id="adviserName" placeholder="Adviser" oninput="saveData()">
+  </div>
+</section>
+
+<script>
+let fileLinks = {};
+
+function show(id){
+  document.querySelectorAll("section").forEach(s => { s.classList.remove("active"); s.style.display = "none"; });
+  const activeSection = document.getElementById(id);
+  activeSection.style.display = "block";
+  setTimeout(() => { activeSection.classList.add("active"); }, 10);
+}
+
+function logoPreview(e){
+  let file = e.target.files[0];
+  if(file) {
+    let reader = new FileReader();
+    reader.onload = (ev) => { document.getElementById("logo").src = ev.target.result; saveData(); };
+    reader.readAsDataURL(file);
+  }
+}
+
+function addProduct(){
+  let name = pname.value.trim(), price = pprice.value.trim(), imgInput = document.getElementById("pimg");
+  if(!name || !imgInput.files[0] || !price) return alert("Fill all fields!");
+  let reader = new FileReader();
+  reader.onload = (e) => {
+    const obj = { id: Date.now(), name, price, img: e.target.result };
+    renderProduct(obj); saveProduct(obj);
+  };
+  reader.readAsDataURL(imgInput.files[0]);
+  pname.value = ""; pprice.value = ""; imgInput.value = "";
+}
+
+function renderProduct(obj){
+  const card = document.createElement("div");
+  card.className = "product"; card.id = `prod-${obj.id}`;
+  card.innerHTML = `<img src="${obj.img}"><h4>${obj.name}</h4><p>₱${obj.price}</p><button class="delete-btn" onclick="deleteProduct(${obj.id})">Delete</button>`;
+  document.getElementById("products").appendChild(card);
+}
+
+function deleteProduct(id){
+  document.getElementById(`prod-${id}`).remove();
+  let prods = JSON.parse(localStorage.getItem("yumiProducts") || "[]");
+  localStorage.setItem("yumiProducts", JSON.stringify(prods.filter(p => p.id !== id)));
+}
+
+function saveProduct(obj){
+  let prods = JSON.parse(localStorage.getItem("yumiProducts") || "[]");
+  prods.push(obj); localStorage.setItem("yumiProducts", JSON.stringify(prods));
+}
+
+function saveData(){
+  const data = { logo: logo.src, desc: desc.value, fb: fbLink.value, sec: sectionName.value, mem: membersList.value, adv: adviserName.value };
+  localStorage.setItem("yumiData", JSON.stringify(data));
+}
+
+window.onload = () => {
+  const d = JSON.parse(localStorage.getItem("yumiData"));
+  if(d){ logo.src=d.logo; desc.value=d.desc; fbLink.value=d.fb; sectionName.value=d.sec; membersList.value=d.mem; adviserName.value=d.adv; }
+  JSON.parse(localStorage.getItem("yumiProducts") || "[]").forEach(renderProduct);
+};
+
+// DOCUMENTS LIST GENERATION (REPOSITIONED BUTTON)
+const docNames = ["BUSINESS PLAN", "EXPENSES", "SALES RECORD", "INVENTORIES", "1ST GENERATING INCOME PROJECT", "2ND GENERATING INCOME PROJECT", "1ST FINANCIAL REPORT", "2ND FINANCIAL REPORT", "MONITORING & EVALUATION", "SURVEY FORMS", "PPT"];
+docNames.forEach((d, i) => {
+  const item = document.createElement("div"); 
+  item.className = "doc-item";
+  // The structure below groups the Upload + Label on the left, and the Present button on the right
+  item.innerHTML = `
+    <div style="display:flex; align-items:center; gap:15px;">
+        <label class="file-box">
+            <input type="file" accept=".pdf" onchange="handleSellingFile(event, 'doc${i}')">
+            <span>+</span>
+        </label>
+        <strong>${d}</strong>
+    </div>
+    <button id="pres-doc${i}" class="pres-btn" onclick="presentFile('doc${i}')">Present</button>
+  `;
+  document.getElementById("docList").appendChild(item);
+});
+
+function handleSellingFile(e, key) {
+    const file = e.target.files[0];
+    if(file) { fileLinks[key] = URL.createObjectURL(file); document.getElementById(`pres-${key}`).style.display = "block"; }
+}
+
+function presentFile(key) { presFrame.src = fileLinks[key]; presenterOverlay.style.display = "block"; }
+function closePresenter() { presenterOverlay.style.display = "none"; presFrame.src = ""; }
+
+function previewMedia(e,input){
+  let file = e.target.files[0], box = input.parentElement.querySelector(".preview");
+  box.innerHTML = ""; if(!file) return;
+  let url = URL.createObjectURL(file);
+  box.innerHTML = file.type.startsWith("image") ? `<img src="${url}" style="max-width:200px;margin-top:10px;border-radius:8px;">` : `<video src="${url}" controls style="max-width:200px;margin-top:10px;border-radius:8px;"></video>`;
+}
+</script>
+</body>
+</html>
